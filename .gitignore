@@ -2,3 +2,7 @@
 .env.*
 !.env.example
 *.log
+DriverPay/inbox/*
+!DriverPay/inbox/.gitkeep
+__pycache__/
+.pytest_cache/

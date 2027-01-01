@@ -36,7 +36,18 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://host.docker.internal:8000/process-xml",
+        "url": "http://api:8000/process-xml",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
         "options": {}
       },
       "id": "2ccf3812-cc77-4419-b678-73a3c0facf04",
@@ -44,27 +55,32 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        288,
+        508,
         96
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "conditions": {
-          "number": [
-            {
-              "value1": "={{ $json.report.total_duplicates }}",
-              "operation": "larger",
-              "value2": 0
-            }
-          ],
-          "combinator": "and",
           "options": {
             "caseSensitive": true,
             "leftValue": "",
             "typeValidation": "strict",
             "version": 1
-          }
+          },
+          "conditions": [
+            {
+              "id": "total-duplicates",
+              "leftValue": "={{ $json.report.total_duplicates }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
         },
         "options": {}
       },
@@ -73,16 +89,16 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        544,
+        764,
         96
       ]
     },
     {
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=⚠️ **DRIVERPAY ALERT: DUPLICATES BLOCKED**\n\n📁 **File:** {{ $json.filename }}\n📅 **Period:** {{ $json.report.payroll_period }}\n🚫 **Duplicates Blocked:** {{ $json.report.total_duplicates }}\n✅ **Valid Loads Processed:** {{ $json.report.total_new_loads }}\n\nAction: Double payouts were automatically prevented. Check the Audit Trail on the dashboard.",
+        "text": "=⚠️ <b>DRIVERPAY ALERT: DUPLICATES BLOCKED</b>\n\n📁 <b>File:</b> {{ $json.filename }}\n📅 <b>Period:</b> {{ $json.report.payroll_period }}\n🚫 <b>Duplicates Blocked:</b> {{ $json.report.total_duplicates }} ({{ $json.report.duplicate_load_numbers.slice(0, 20).join(\", \").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\") }})\n✅ <b>Valid Loads Processed:</b> {{ $json.report.total_new_loads }}\n\nAction: Double payouts were automatically prevented. Details are in the audit_log table.",
         "additionalFields": {
-          "parse_mode": "Markdown"
+          "parse_mode": "HTML"
         }
       },
       "id": "004f86d7-32c6-4866-9048-ac854777832e",
@@ -90,7 +106,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        800,
+        1020,
         0
       ],
       "webhookId": "c884a100-6462-47c2-9eee-af929895a24d"
@@ -98,9 +114,9 @@
     {
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=✅ **DRIVERPAY: PAYROLL IMPORT SUCCESS**\n\n📁 **File:** {{ $json.filename }}\n📅 **Period:** {{ $json.report.payroll_period }}\n🚚 **New Loads Imported:** {{ $json.report.total_new_loads }}\n💰 **Status:** Reconciled & ready for manager review.",
+        "text": "=✅ <b>DRIVERPAY: PAYROLL IMPORT SUCCESS</b>\n\n📁 <b>File:</b> {{ $json.filename }}\n📅 <b>Period:</b> {{ $json.report.payroll_period }}\n🚚 <b>New Loads Imported:</b> {{ $json.report.total_new_loads }}\n💰 <b>Status:</b> Reconciled &amp; ready for manager review.",
         "additionalFields": {
-          "parse_mode": "Markdown"
+          "parse_mode": "HTML"
         }
       },
       "id": "9a82c7c3-e905-4959-967d-9b60f77b9b5c",
@@ -108,10 +124,42 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        800,
+        1020,
         208
       ],
       "webhookId": "97183a9f-67f0-4ec9-95cf-aa58f15226f7"
+    },
+    {
+      "id": "7d0c3a52-5f0e-4f43-9a55-0d1f5c1e8a01",
+      "name": "Read XML Files",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        288,
+        96
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/home/node/.n8n-files/inbox/*.xml",
+        "options": {}
+      }
+    },
+    {
+      "id": "7d0c3a52-5f0e-4f43-9a55-0d1f5c1e8a02",
+      "name": "Telegram: Send Failure Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1020,
+        408
+      ],
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=❌ <b>DRIVERPAY: IMPORT FAILED</b>\n\n📁 <b>File:</b> {{ ($(\"Read XML Files\").item.json.fileName || \"unknown\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\") }}\n\nNo loads from this file were imported. If it is in inbox/failed, correct it and copy it back to the inbox. If it is still in the inbox, it will be retried on the next run.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      }
     }
   ],
   "connections": {
@@ -119,7 +167,7 @@
       "main": [
         [
           {
-            "node": "Send XML to Reconciliation API",
+            "node": "Read XML Files",
             "type": "main",
             "index": 0
           }
@@ -127,6 +175,17 @@
       ]
     },
     "Poll XML Folder (Every 15m)": {
+      "main": [
+        [
+          {
+            "node": "Read XML Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read XML Files": {
       "main": [
         [
           {
@@ -142,6 +201,13 @@
         [
           {
             "node": "Duplicates Blocked?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: Send Failure Notice",
             "type": "main",
             "index": 0
           }

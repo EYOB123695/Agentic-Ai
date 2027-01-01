@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PayrollReport>
+  <PayrollPeriod>2026-W45</PayrollPeriod>
+  <Loads>
+    <Load>
+      <LoadNumber>LD-4501</LoadNumber>
+      <DriverId>DRV-001</DriverId>
+      <DriverName>Sample Driver 1</DriverName>
+      <PickupLocation>Chicago, IL</PickupLocation>
+      <DeliveryLocation>Dallas, TX</DeliveryLocation>
+      <TripDate>2026-11-04</TripDate>
+      <GrossPay>2200.00</GrossPay>
+      <FuelSurcharge>180.00</FuelSurcharge>
+      <Advances>200.00</Advances>
+      <Deductions>50.00</Deductions>
+    </Load>
+    <Load>
+      <LoadNumber>LD-4502</LoadNumber>
+      <DriverId>DRV-001</DriverId>
+      <DriverName>Sample Driver 1</DriverName>
+      <PickupLocation>Dallas, TX</PickupLocation>
+      <DeliveryLocation>Atlanta, GA</DeliveryLocation>
+      <TripDate>2026-11-06</TripDate>
+      <GrossPay>1800.00</GrossPay>
+      <FuelSurcharge>150.00</FuelSurcharge>
+      <Advances>0.00</Advances>
+      <Deductions>75.00</Deductions>
+    </Load>
+    <Load>
+      <LoadNumber>LD-4503</LoadNumber>
+      <DriverId>DRV-002</DriverId>
+      <DriverName>Sample Driver 2</DriverName>
+      <PickupLocation>Los Angeles, CA</PickupLocation>
+      <DeliveryLocation>Phoenix, AZ</DeliveryLocation>
+      <TripDate>2026-11-03</TripDate>
+      <GrossPay>1500.00</GrossPay>
+      <FuelSurcharge>120.00</FuelSurcharge>
+      <Advances>300.00</Advances>
+      <Deductions>0.00</Deductions>
+    </Load>
+    <Load>
+      <LoadNumber>LD-4504</LoadNumber>
+      <DriverId>DRV-002</DriverId>
+      <DriverName>Sample Driver 2</DriverName>
+      <PickupLocation>Phoenix, AZ</PickupLocation>
+      <DeliveryLocation>Denver, CO</DeliveryLocation>
+      <TripDate>2026-11-05</TripDate>
+      <GrossPay>1900.00</GrossPay>
+      <FuelSurcharge>160.00</FuelSurcharge>
+      <Advances>0.00</Advances>
+      <Deductions>100.00</Deductions>
+    </Load>
+    <Load>
+      <LoadNumber>LD-4505</LoadNumber>
+      <DriverId>DRV-003</DriverId>
+      <DriverName>Sample Driver 3</DriverName>
+      <PickupLocation>Miami, FL</PickupLocation>
+      <DeliveryLocation>Nashville, TN</DeliveryLocation>
+      <TripDate>2026-11-04</TripDate>
+      <GrossPay>2500.00</GrossPay>
+      <FuelSurcharge>200.00</FuelSurcharge>
+      <Advances>500.00</Advances>
+      <Deductions>150.00</Deductions>
+    </Load>
+    <Load>
+      <LoadNumber>LD-4506</LoadNumber>
+      <DriverId>DRV-003</DriverId>
+      <DriverName>Sample Driver 3</DriverName>
+      <PickupLocation>Nashville, TN</PickupLocation>
+      <DeliveryLocation>New York, NY</DeliveryLocation>
+      <TripDate>2026-11-07</TripDate>
+      <GrossPay>2800.00</GrossPay>
+      <FuelSurcharge>220.00</FuelSurcharge>
+      <Advances>0.00</Advances>
+      <Deductions>200.00</Deductions>
+    </Load>
+  </Loads>
+</PayrollReport>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PayrollReport>
+  <PayrollPeriod>2026-W45</PayrollPeriod>
+  <Loads>
+    <Load>
+      <LoadNumber>LD-4501</LoadNumber>
+      <DriverId>DRV-001</DriverId>
+      <DriverName>Sample Driver 1</DriverName>
+      <PickupLocation>Chicago, IL</PickupLocation>
+      <DeliveryLocation>Dallas, TX</DeliveryLocation>
+      <TripDate>2026-11-04</TripDate>
+      <GrossPay>2200.00</GrossPay>
+      <FuelSurcharge>180.00</FuelSurcharge>
+      <Advances>200.00</Advances>
+      <Deductions>50.00</Deductions>
+    </Load>
+    <Load>
+      <LoadNumber>LD-4510</LoadNumber>
+      <DriverId>DRV-001</DriverId>
+      <DriverName>Sample Driver 1</DriverName>
+      <PickupLocation>Houston, TX</PickupLocation>
+      <DeliveryLocation>Memphis, TN</DeliveryLocation>
+      <TripDate>2026-11-08</TripDate>
+      <GrossPay>1600.00</GrossPay>
+      <FuelSurcharge>130.00</FuelSurcharge>
+      <Advances>100.00</Advances>
+      <Deductions>0.00</Deductions>
+    </Load>
+  </Loads>
+</PayrollReport>

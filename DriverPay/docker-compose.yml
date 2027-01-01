@@ -19,11 +19,36 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    build:
+      context: ./api
+      target: runtime
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: driverpay
+      PGUSER: driverpay
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
+    volumes:
+      - ${INBOX_DIR:-./inbox}:/inbox
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
   n8n:
     image: n8nio/n8n:2.47.7
     restart: unless-stopped
     depends_on:
       postgres:
+        condition: service_healthy
+      api:
         condition: service_healthy
     environment:
       DB_TYPE: postgresdb
@@ -37,10 +62,9 @@ services:
       WEBHOOK_URL: http://localhost:5678/
     ports:
       - "127.0.0.1:${N8N_HOST_PORT:-5678}:5678"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     volumes:
       - n8ndata:/home/node/.n8n
+      - ${INBOX_DIR:-./inbox}:/home/node/.n8n-files/inbox:ro
 
 volumes:
   pgdata:
