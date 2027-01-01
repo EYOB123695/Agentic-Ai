@@ -1,0 +1,175 @@
+{
+  "id": "zfs7R3VGRrx215ZR",
+  "name": "DriverPay - XML Ingestion & Duplicate Alerting Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "62d95cfb-2531-43ff-bfa4-63ad81ce7577",
+      "name": "Manual Run Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "964e8d92-f296-49a2-aba5-bf7516e4731f",
+      "name": "Poll XML Folder (Every 15m)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/process-xml",
+        "options": {}
+      },
+      "id": "2ccf3812-cc77-4419-b678-73a3c0facf04",
+      "name": "Send XML to Reconciliation API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        288,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.report.total_duplicates }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "4253c7bd-2938-43ff-8216-59b885d493b9",
+      "name": "Duplicates Blocked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        544,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=⚠️ **DRIVERPAY ALERT: DUPLICATES BLOCKED**\n\n📁 **File:** {{ $json.filename }}\n📅 **Period:** {{ $json.report.payroll_period }}\n🚫 **Duplicates Blocked:** {{ $json.report.total_duplicates }}\n✅ **Valid Loads Processed:** {{ $json.report.total_new_loads }}\n\nAction: Double payouts were automatically prevented. Check the Audit Trail on the dashboard.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "004f86d7-32c6-4866-9048-ac854777832e",
+      "name": "Telegram: Send Duplicate Warning",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        0
+      ],
+      "webhookId": "c884a100-6462-47c2-9eee-af929895a24d"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=✅ **DRIVERPAY: PAYROLL IMPORT SUCCESS**\n\n📁 **File:** {{ $json.filename }}\n📅 **Period:** {{ $json.report.payroll_period }}\n🚚 **New Loads Imported:** {{ $json.report.total_new_loads }}\n💰 **Status:** Reconciled & ready for manager review.",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "9a82c7c3-e905-4959-967d-9b60f77b9b5c",
+      "name": "Telegram: Send Success Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        208
+      ],
+      "webhookId": "97183a9f-67f0-4ec9-95cf-aa58f15226f7"
+    }
+  ],
+  "connections": {
+    "Manual Run Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send XML to Reconciliation API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll XML Folder (Every 15m)": {
+      "main": [
+        [
+          {
+            "node": "Send XML to Reconciliation API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send XML to Reconciliation API": {
+      "main": [
+        [
+          {
+            "node": "Duplicates Blocked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicates Blocked?": {
+      "main": [
+        [
+          {
+            "node": "Telegram: Send Duplicate Warning",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram: Send Success Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false
+}
